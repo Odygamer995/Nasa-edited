@@ -108,35 +108,9 @@ _RTL_CSS = """<style>
   direction: ltr;
   text-align: left;
 }
-/* Sidebar pinned to the right edge, below Streamlit's top bar (desktop only; phones keep the
-   default overlay). Fixed positioning does not depend on Streamlit's page container. */
-@media (min-width: 641px) {
-  [data-testid="stSidebar"] {
-    position: fixed !important;
-    top: 3.75rem !important;
-    bottom: 0 !important;
-    right: 0 !important;
-    left: auto !important;
-    height: calc(100vh - 3.75rem) !important;
-    width: 21rem !important;
-    min-width: 21rem !important;
-    max-width: 21rem !important;
-    border-right: none !important;
-    border-left: 1px solid var(--line) !important;
-    z-index: 999991 !important;
-  }
-  [data-testid="stSidebar"][aria-expanded="false"] { display: none !important; }
-  [data-testid="stSidebarResizeHandle"], [data-testid="stSidebarResizer"] { display: none !important; }
-  /* Reserve the sidebar's width inside the page content so nothing sits underneath it. */
-  body:has([data-testid="stSidebar"]:not([aria-expanded="false"])) [data-testid="stMainBlockContainer"],
-  body:has([data-testid="stSidebar"]:not([aria-expanded="false"])) [data-testid="stMain"] .block-container {
-    padding-right: calc(21rem + 1.5rem) !important;
-  }
-  [data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] {
-    left: auto !important;
-    right: 9rem !important;
-  }
-}
+/* Keep Streamlit's native sidebar layout and collapse/expand controls.
+   Only the text direction changes for Arabic; moving or hiding Streamlit's
+   sidebar controls with custom positioning can make the collapse button fail. */
 .verdict {
   border-left: none;
   border-right: 1px solid var(--line-strong);
@@ -5407,7 +5381,9 @@ def render_forecast(sub, match, bbox, aoi_poly, region_text, skey, style="Dark")
 # Help section (FAQ, video guide, contact, glossary)
 # ---------------------------------------------------------------------------
 # Fill these in; anything left empty is hidden or shown as "coming soon".
-HELP_VIDEO_URL = ""   # paste your YouTube link, e.g. "https://www.youtube.com/watch?v=XXXXXXXXXXX"
+HELP_VIDEO_URL = "https://www.youtube.com/watch?v=sq4GdVYtqlc"  
+HELP_YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Teamcondulonces"
+HELP_VIDEO_THUMBNAIL = Path(__file__).resolve().parent / "video_thumbnail.png"
 CONTACT_EMAIL = ""    # e.g. "team@example.com"
 CONTACT_LINKS = {}    # e.g. {"GitHub": "https://github.com/you/burn-record", "LinkedIn": "https://..."}
 
@@ -5496,11 +5472,29 @@ def render_help_faq():
 
 
 def render_help_video():
-    if HELP_VIDEO_URL.strip():
-        st.video(HELP_VIDEO_URL.strip())
-        st.caption("A short walkthrough of the page and how to read it.")
+    """Show the project video when configured, plus the team channel and thumbnail."""
+    st.markdown("### The Burn Record — Video Guide")
+
+    # Streamlit embeds the YouTube video directly in this page. A channel URL
+    # cannot identify which video to play, so configure a specific video URL above.
+    video_url = HELP_VIDEO_URL.strip()
+    if video_url and video_url != "PASTE_YOUTUBE_VIDEO_URL_HERE":
+        st.video(video_url)
+        st.caption("Watch the walkthrough here without leaving The Burn Record.")
     else:
-        st.info("The video guide is coming soon.")
+        if HELP_VIDEO_THUMBNAIL.is_file():
+            st.image(
+                str(HELP_VIDEO_THUMBNAIL),
+                caption="What is The Burn Record? — video preview",
+                use_container_width=True,
+            )
+        st.info(
+            "To enable playback here, replace PASTE_YOUTUBE_VIDEO_URL_HERE "
+            "in HELP_VIDEO_URL near the Help section with the specific YouTube video URL."
+        )
+
+    if HELP_YOUTUBE_CHANNEL_URL.strip():
+        st.link_button("Visit our YouTube channel", HELP_YOUTUBE_CHANNEL_URL.strip())
 
 
 def render_help_contact():
